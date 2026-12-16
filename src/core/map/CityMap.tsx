@@ -86,7 +86,7 @@ export function CityMap({ city, selected, onStationClick }: Props) {
         id: 'station-labels',
         type: 'symbol',
         source: 'stations',
-        layout: { 'text-field': ['get', 'name'], 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top' },
+        layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top' },
         paint: { 'text-color': city.theme.colors.text, 'text-halo-color': '#ffffff', 'text-halo-width': 1.5 },
       })
       m.on('click', 'stations', (e) => {
