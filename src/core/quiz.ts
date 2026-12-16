@@ -1,4 +1,4 @@
-import { checkRoute, type RouteCheck } from './route'
+import { checkRoute, routeOptions, type RouteCheck, type RouteOption } from './route'
 import type { Network } from './network'
 
 export type Difficulty = 'easy' | 'medium' | 'hard'
@@ -34,7 +34,13 @@ export function promptFor(q: Question): { from: string; to: string } {
 }
 
 export type AnswerCheck =
-  | { correct: true; route: Extract<RouteCheck, { ok: true }> }
+  | {
+      correct: true
+      route: Extract<RouteCheck, { ok: true }>
+      stops: number
+      /** Other good routes between the same stations, for the trade-off explanation. */
+      alternatives: RouteOption[]
+    }
   | { correct: false; reason: string }
 
 export function checkAnswer(network: Network, q: Question, clicks: string[]): AnswerCheck {
@@ -46,5 +52,9 @@ export function checkAnswer(network: Network, q: Question, clicks: string[]): An
   if (!q.to.stations.includes(clicks[clicks.length - 1])) {
     return { correct: false, reason: 'That station is not near where you are going.' }
   }
-  return { correct: true, route }
+  const from = clicks[0]
+  const to = clicks[clicks.length - 1]
+  const alternatives = routeOptions(network, from, to).filter((o) => o.clicks.join() !== clicks.join())
+  const stops = route.legs.reduce((sum, leg) => sum + leg.stops, 0)
+  return { correct: true, route, stops, alternatives }
 }

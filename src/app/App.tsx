@@ -3,6 +3,8 @@ import { CityMap } from '../core/map/CityMap'
 import { checkAnswer, promptFor, type AnswerCheck } from '../core/quiz'
 import { cities } from './cities'
 
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
 export function App() {
   const [city, setCity] = useState(cities[0])
   const [index, setIndex] = useState(0)
@@ -77,9 +79,20 @@ export function App() {
               </div>
               {result && (
                 <p className={result.correct ? 'result ok' : 'result no'}>
-                  {result.correct
-                    ? `Yes! ${result.route.transfers} transfer${result.route.transfers === 1 ? '' : 's'}.`
-                    : result.reason}
+                  {result.correct ? (
+                    <>
+                      Yes! {plural(result.route.transfers, 'transfer')}, {plural(result.stops, 'stop')}.
+                      {result.alternatives.map((alt) => (
+                        <span key={alt.clicks.join()} className="alt">
+                          {' '}Also works: via {alt.clicks.slice(1, -1).map((id) => city.network.stations[id]?.name).join(' and ') || 'no transfers'},{' '}
+                          {plural(alt.transfers, 'transfer')} and {plural(alt.stops, 'stop')}
+                          {alt.bestFor.includes('fewest-stops') ? ' (fewer stops)' : ' (fewer transfers)'}.
+                        </span>
+                      ))}
+                    </>
+                  ) : (
+                    result.reason
+                  )}
                 </p>
               )}
             </>

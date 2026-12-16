@@ -1,7 +1,7 @@
-name: transportation-quizes
+name: transit-quizzes
 services:
   web:
-    image: transportation-quizes-web:${IMAGE_TAG:-local}
+    image: transit-quizzes-web:${IMAGE_TAG:-local}
     build:
       context: .
       target: web

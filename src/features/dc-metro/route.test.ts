@@ -24,6 +24,22 @@ describe('D.C. Metro routes', () => {
     expect(bestRoute(network, 'new-carrollton', 'noma-gallaudet')).toEqual(['new-carrollton', 'metro-center', 'noma-gallaudet'])
   })
 
+  it('finds the fewest-stops route via L\'Enfant Plaza and Gallery Place', () => {
+    expect(bestRoute(network, 'new-carrollton', 'noma-gallaudet', 'fewest-stops')).toEqual([
+      'new-carrollton', 'lenfant-plaza', 'gallery-place', 'noma-gallaudet',
+    ])
+  })
+
+  it('accepts either route and explains the other one', () => {
+    const q = questions[0]
+    const viaMetroCenter = checkAnswer(network, q, ['new-carrollton', 'metro-center', 'noma-gallaudet'])
+    expect(viaMetroCenter.correct).toBe(true)
+    if (viaMetroCenter.correct) {
+      expect(viaMetroCenter.stops).toBe(17)
+      expect(viaMetroCenter.alternatives).toMatchObject([{ transfers: 2, stops: 15, bestFor: ['fewest-stops'] }])
+    }
+  })
+
   it('grades a full answer, including the start and end stations', () => {
     const q = questions[0]
     expect(checkAnswer(network, q, ['new-carrollton', 'metro-center', 'noma-gallaudet']).correct).toBe(true)

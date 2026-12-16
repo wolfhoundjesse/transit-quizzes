@@ -43,14 +43,22 @@ export function checkRoute(network: Network, clicks: string[]): RouteCheck {
   return { ok: true, legs, transfers: legs.length - 1 }
 }
 
+export type Preference = 'fewest-transfers' | 'fewest-stops'
+
 /**
- * The route with the fewest transfers, then the fewest stops.
+ * The best route by one preference, breaking ties on the other.
  * Returned as clicks (start, transfers, end), the same shape a rider enters.
  */
-export function bestRoute(network: Network, from: string, to: string): string[] | null {
+export function bestRoute(
+  network: Network,
+  from: string,
+  to: string,
+  prefer: Preference = 'fewest-transfers',
+): string[] | null {
   if (from === to) return [from]
   type Node = { station: string; path: string[]; transfers: number; stops: number }
-  const cost = (n: Node) => n.transfers * 1000 + n.stops
+  const cost = (n: Node) =>
+    prefer === 'fewest-transfers' ? n.transfers * 1000 + n.stops : n.stops * 1000 + n.transfers
   const best = new Map<string, number>([[from, 0]])
   const queue: Node[] = [{ station: from, path: [from], transfers: -1, stops: 0 }]
   while (queue.length) {
@@ -75,4 +83,38 @@ export function bestRoute(network: Network, from: string, to: string): string[] 
     }
   }
   return null
+}
+
+export interface RouteOption {
+  clicks: string[]
+  transfers: number
+  stops: number
+  /** Which preference this route wins on. */
+  bestFor: Preference[]
+}
+
+/**
+ * The fewest-transfers and fewest-stops routes, merged when they are the same.
+ * Used to explain trade-offs after an answer.
+ */
+export function routeOptions(network: Network, from: string, to: string): RouteOption[] {
+  const options: RouteOption[] = []
+  for (const prefer of ['fewest-transfers', 'fewest-stops'] as const) {
+    const clicks = bestRoute(network, from, to, prefer)
+    if (!clicks) continue
+    const same = options.find((o) => o.clicks.join() === clicks.join())
+    if (same) {
+      same.bestFor.push(prefer)
+      continue
+    }
+    const check = checkRoute(network, clicks)
+    if (!check.ok) continue
+    options.push({
+      clicks,
+      transfers: check.transfers,
+      stops: check.legs.reduce((sum, leg) => sum + leg.stops, 0),
+      bestFor: [prefer],
+    })
+  }
+  return options
 }
