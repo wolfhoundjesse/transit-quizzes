@@ -1,0 +1,23 @@
+name: transportation-quizes
+services:
+  web:
+    image: transportation-quizes-web:${IMAGE_TAG:-local}
+    build:
+      context: .
+      target: web
+      args:
+        REVISION: ${REVISION:-unknown}
+    ports:
+      # Loopback only; the homelab edge proxy routes to it. Port is a placeholder.
+      - "127.0.0.1:${PREVIEW_PORT:-3014}:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 3s
+      retries: 4
+      start_period: 5s
