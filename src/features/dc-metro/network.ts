@@ -46,6 +46,11 @@ export const network: Network = {
       stations: ['new-carrollton', 'landover', 'cheverly', 'deanwood', 'minnesota-ave', 'stadium-armory', 'potomac-ave', 'eastern-market', 'capitol-south', 'federal-center-sw', 'lenfant-plaza', 'smithsonian', 'federal-triangle', 'metro-center', 'mcpherson-sq', 'farragut-west'],
     },
     {
+      // Since June 2025 some Silver Line trains run to New Carrollton (WMATA rail map, Dec 2026).
+      id: 'silver-new-carrollton', name: 'Silver Line', color: '#919D9D',
+      stations: ['new-carrollton', 'landover', 'cheverly', 'deanwood', 'minnesota-ave', 'stadium-armory', 'potomac-ave', 'eastern-market', 'capitol-south', 'federal-center-sw', 'lenfant-plaza', 'smithsonian', 'federal-triangle', 'metro-center', 'mcpherson-sq', 'farragut-west'],
+    },
+    {
       id: 'green', name: 'Green Line', color: '#00B140',
       stations: ['navy-yard', 'waterfront', 'lenfant-plaza', 'archives', 'gallery-place', 'mt-vernon-sq', 'shaw-howard-u', 'u-street', 'columbia-heights'],
     },
