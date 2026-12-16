@@ -1,6 +1,9 @@
 import * as maplibregl from 'maplibre-gl'
 import type { GeoJSONSource } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
+// MapLibre 6 finds its worker relative to its own module, which breaks once Vite
+// pre-bundles it. Have Vite bundle the worker itself and hand MapLibre the URL.
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { useEffect, useRef } from 'react'
 import type { CityFeature } from '../theme'
 
@@ -9,6 +12,8 @@ import type { CityFeature } from '../theme'
  * parks and place names (OpenFreeMap, OpenStreetMap data), with the rail
  * network drawn on top. Styling per city is the next thing we iterate on.
  */
+maplibregl.setWorkerUrl(workerUrl)
+
 const BASE_STYLE = 'https://tiles.openfreemap.org/styles/liberty'
 
 interface Props {
